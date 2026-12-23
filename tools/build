@@ -1,0 +1,9 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")/.."
+export PATH="$PWD/.deps/env/bin:$PATH"
+export CMAKE_BUILD_PARALLEL_LEVEL="${JOBS:-4}"
+if [[ ! -f .build/juce/build.ninja || CMakeLists.txt -nt .build/juce/build.ninja ]]; then
+    cmake -G Ninja -B .build/juce -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS_RELEASE="-O1 -DNDEBUG" -DJUCE_DIR="${JUCE_DIR:-$PWD/.deps/JUCE}"
+fi
+cmake --build .build/juce --target "$@"

@@ -1,0 +1,237 @@
+[
+  {
+    "num": "00.01",
+    "name": "Cursor",
+    "title": "Класс, состояние и границы",
+    "folder": "labs/00.01-Cursor",
+    "deps": [],
+    "count": 6
+  },
+  {
+    "num": "00.02",
+    "name": "Reader",
+    "title": "Указатели, ссылки и чужая память",
+    "folder": "labs/00.02-Reader",
+    "deps": [
+      "00.01"
+    ],
+    "count": 6
+  },
+  {
+    "num": "00.03",
+    "name": "Snapshot",
+    "title": "Снимок данных и время жизни",
+    "folder": "labs/00.03-Snapshot",
+    "deps": [],
+    "count": 6
+  },
+  {
+    "num": "00.04",
+    "name": "AudioFormat",
+    "title": "Как массив чисел становится звуком",
+    "folder": "labs/00.04-AudioFormat",
+    "deps": [],
+    "count": 6
+  },
+  {
+    "num": "00.05",
+    "name": "Player",
+    "title": "Проигрыватель без звуковой карты",
+    "folder": "labs/00.05-Player",
+    "deps": [
+      "00.01",
+      "00.03",
+      "00.04"
+    ],
+    "count": 6
+  },
+  {
+    "num": "01.01",
+    "name": "Pcm16",
+    "title": "Между микрофоном и float",
+    "folder": "labs/01.01-Pcm16",
+    "deps": [],
+    "count": 6
+  },
+  {
+    "num": "01.02",
+    "name": "Meter",
+    "title": "Потоковый измеритель уровня",
+    "folder": "labs/01.02-Meter",
+    "deps": [],
+    "count": 5
+  },
+  {
+    "num": "01.03",
+    "name": "Ramp",
+    "title": "Громкость без скачков",
+    "folder": "labs/01.03-Ramp",
+    "deps": [],
+    "count": 5
+  },
+  {
+    "num": "02.01",
+    "name": "StereoView",
+    "title": "Стерео без копирования",
+    "folder": "labs/02.01-StereoView",
+    "deps": [],
+    "count": 5
+  },
+  {
+    "num": "02.02",
+    "name": "Buffer",
+    "title": "Владение и перемещение аудиопамяти",
+    "folder": "labs/02.02-Buffer",
+    "deps": [
+      "02.01"
+    ],
+    "count": 5
+  },
+  {
+    "num": "03.01",
+    "name": "Looper",
+    "title": "Лупер как конечный автомат",
+    "folder": "labs/03.01-Looper",
+    "deps": [
+      "02.02"
+    ],
+    "count": 5
+  },
+  {
+    "num": "03.02",
+    "name": "Mixer",
+    "title": "Шина с восемью входами",
+    "folder": "labs/03.02-Mixer",
+    "deps": [
+      "02.01"
+    ],
+    "count": 5
+  },
+  {
+    "num": "04.01",
+    "name": "Wave",
+    "title": "Файловый кодек RIFF/WAVE",
+    "folder": "labs/04.01-Wave",
+    "deps": [
+      "01.01"
+    ],
+    "count": 8
+  },
+  {
+    "num": "04.02",
+    "name": "Master",
+    "title": "Офлайн-мастеринг WAV",
+    "folder": "labs/04.02-Master",
+    "deps": [
+      "01.02",
+      "04.01"
+    ],
+    "count": 5
+  },
+  {
+    "num": "05.01",
+    "name": "Osc",
+    "title": "Фаза, высота и спектр",
+    "folder": "labs/05.01-Osc",
+    "deps": [],
+    "count": 6
+  },
+  {
+    "num": "06.01",
+    "name": "Envelope",
+    "title": "Огибающая ADSR",
+    "folder": "labs/06.01-Envelope",
+    "deps": [
+      "01.03"
+    ],
+    "count": 5
+  },
+  {
+    "num": "06.02",
+    "name": "Synth",
+    "title": "Четырёхголосный инструмент",
+    "folder": "labs/06.02-Synth",
+    "deps": [
+      "05.01",
+      "06.01"
+    ],
+    "count": 5
+  },
+  {
+    "num": "07.01",
+    "name": "LowPass",
+    "title": "Однополюсный фильтр",
+    "folder": "labs/07.01-LowPass",
+    "deps": [],
+    "count": 5
+  },
+  {
+    "num": "07.02",
+    "name": "Delay",
+    "title": "Дробная линия задержки",
+    "folder": "labs/07.02-Delay",
+    "deps": [],
+    "count": 5
+  },
+  {
+    "num": "07.03",
+    "name": "Compressor",
+    "title": "Стереокомпрессор с общей огибающей",
+    "folder": "labs/07.03-Compressor",
+    "deps": [
+      "02.01"
+    ],
+    "count": 5
+  },
+  {
+    "num": "08.01",
+    "name": "Queue",
+    "title": "Команды между UI и аудиопотоком",
+    "folder": "labs/08.01-Queue",
+    "deps": [],
+    "count": 5
+  },
+  {
+    "num": "08.02",
+    "name": "Automation",
+    "title": "Автоматизация с точностью до кадра",
+    "folder": "labs/08.02-Automation",
+    "deps": [
+      "01.03",
+      "02.01",
+      "08.01"
+    ],
+    "count": 5
+  },
+  {
+    "num": "09.01",
+    "name": "PingPong",
+    "title": "Стереоэффект для хоста",
+    "folder": "labs/09.01-PingPong",
+    "deps": [
+      "01.03",
+      "02.01",
+      "07.02"
+    ],
+    "count": 5
+  },
+  {
+    "num": "09.02",
+    "name": "Processor",
+    "title": "JUCE, параметры и пресеты",
+    "folder": "plugin",
+    "deps": [],
+    "count": 4
+  },
+  {
+    "num": "10.01",
+    "name": "Processor",
+    "title": "TapeLab в VST3 и Standalone",
+    "folder": "plugin",
+    "deps": [
+      "09.01",
+      "09.02"
+    ],
+    "count": 4
+  }
+]

@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""Локальный тренажёр C++ для аудио. Только стандартная библиотека Python."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+call_dir = Path.cwd()
+os.chdir(Path(__file__).resolve().parent)
+sys.stdout.reconfigure(line_buffering=True)
+labs = {item["num"]: item for item in json.loads(Path("catalog.json").read_text())}
+progress = Path(".progress")
+build = Path(".build")
+progress.mkdir(exist_ok=True)
+build.mkdir(exist_ok=True)
+
+
+def sources(key):
+    item = labs[key]
+    files = {Path("include/check.h")}
+    for dep in item["deps"]:
+        files.update(sources(dep))
+    folder = Path(item["folder"])
+    files.update(p for p in folder.rglob("*") if p.suffix in (".h", ".hpp", ".cpp", ".inl"))
+    if folder == Path("plugin"):
+        files.add(Path("CMakeLists.txt"))
+    return files
+
+
+def fingerprint(key):
+    h = hashlib.sha256()
+    for path in sorted(sources(key)):
+        h.update(str(path).encode())
+        h.update(path.read_bytes())
+    return h.hexdigest()
+
+
+def done(key):
+    result = progress / key
+    return result.exists() and result.read_text() == fingerprint(key)
+
+
+def current():
+    return next((k for k in labs if not done(k)), None)
+
+
+def source(key):
+    item = labs[key]
+    if key == "00.01":
+        return item["folder"] + "/Cursor.cpp и Cursor.h"
+    return "plugin/Processor.cpp" if item["folder"] == "plugin" else f'{item["folder"]}/{item["name"]}.h'
+
+
+def show(key, hint=False):
+    item = labs[key]
+    if item["folder"] == "plugin":
+        name = key + ("-hint" if hint else "") + ".md"
+    else:
+        name = "hint.md" if hint else "lesson.md"
+    print((Path(item["folder"]) / name).read_text())
+    print(f"Файл    {source(key)}\nТесты   ./course watch {key}")
+
+
+def status():
+    passed = 0
+    active = current()
+    for key, item in labs.items():
+        mark = "✓" if done(key) else "→" if key == active else " "
+        passed += mark == "✓"
+        print(f'{mark}  {key}   {item["title"]}')
+    print(f"\nЗачтено {passed} из {len(labs)}  ·  ./course next  ·  ./course --help")
+
+
+def run(args, timeout=180):
+    try:
+        p = subprocess.run(args, timeout=timeout)
+        if p.returncode < 0:
+            print("Программа остановлена сигналом", -p.returncode)
+        return p.returncode == 0
+    except subprocess.TimeoutExpired:
+        print(f"Превышено время ожидания ({timeout} с). Проверь условия выхода и синхронизацию.")
+    except OSError as error:
+        print(error)
+    return False
+
+
+def compile_cpp(src, exe, implementations=()):
+    return run([os.getenv("CXX", "g++"), "-std=c++20", "-g", "-O1", "-pthread",
+                "-Wall", "-Wextra", "-Wpedantic", "-Wno-unused-parameter",
+                "-fno-exceptions", "-fno-rtti", "-fno-omit-frame-pointer",
+                "-fsanitize=address,undefined,float-cast-overflow", "-fno-sanitize-recover=all",
+                src, *implementations, "-o", str(exe)])
+
+
+def check(key):
+    item = labs[key]
+    print(f'\n{key} · {item["title"]}   [{source(key)}]')
+    missing = [k for k in item["deps"] if not done(k)]
+    if missing:
+        print("Ещё не зачтены зависимости:", ", ".join(missing))
+    stamp = fingerprint(key)
+    if item["folder"] == "plugin":
+        ok = run(["tools/build", "host"], 1800) and run([".build/juce/host", key], 25)
+    else:
+        binary = build / key
+        implementations = sorted(p for p in sources(key)
+                                 if p.suffix == ".cpp" and p.name != "tests.cpp")
+        ok = compile_cpp(item["folder"] + "/tests.cpp", binary, implementations)
+        if ok:
+            ok = run([str(binary)], 15)
+    result = progress / key
+    if ok and stamp == fingerprint(key):
+        result.write_text(stamp)
+        if key == "10.01":
+            (progress / "09.02").write_text(fingerprint("09.02"))
+        print("✓ Зачтено")
+        return True
+    result.unlink(missing_ok=True)
+    print("Требуется доработка. Подсказка — ./course hint", key)
+    return False
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, usage="./course КОМАНДА [НОМЕР | --all]",
+        epilog="Без номера выбирается первый незачтённый практикум. Пример — ./course watch 02.01")
+    parser.add_argument("cmd", nargs="?", default="status",
+                        choices=["theory", "status", "lesson", "next", "test", "watch", "hint", "render", "master", "plugin"])
+    parser.add_argument("key", nargs="?", metavar="НОМЕР")
+    parser.add_argument("--all", action="store_true", help="прогнать все практикумы (test)")
+    a = parser.parse_args()
+    if a.all:
+        if a.cmd != "test" or a.key:
+            parser.error("Используй ./course test --all")
+        failed = [k for k in labs if not check(k)]
+        print("Без зачёта:", ", ".join(failed) or "нет")
+        return not failed
+    if a.cmd == "theory":
+        print(Path("theory/README.md").read_text())
+        return True
+    if a.cmd == "status":
+        status()
+        return True
+    if a.cmd == "master":
+        if not a.key:
+            parser.error("Укажи путь к WAV после master")
+        path = (call_dir / a.key).resolve()
+        if path == (build / "master.wav").resolve():
+            parser.error("Исходный файл совпадает с выходным .build/master.wav")
+        return compile_cpp("tools/master.cpp", build/"master") and run([".build/master", str(path)])
+    if a.cmd == "render":
+        return compile_cpp("tools/render.cpp", build/"render") and run([".build/render"])
+    if a.cmd == "plugin":
+        return check("10.01") and run(["tools/build","TapeLab_VST3","TapeLab_Standalone"],1800)
+    key = a.key or current()
+    if not key:
+        print("Все практикумы зачтены. Запусти ./course plugin для сборки.")
+        return True
+    if key not in labs:
+        parser.error("Номер вида 01.01. Список — ./course status")
+    if a.cmd == "test":
+        return check(key)
+    if a.cmd == "watch":
+        print(f"Проверяю {key} после сохранения. Для выхода нажми Ctrl+C.")
+        previous = None
+        while True:
+            stamp = fingerprint(key)
+            if stamp != previous:
+                previous = stamp
+                check(key)
+            time.sleep(.45)
+    show(key, a.cmd == "hint")
+    return True
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(0 if main() else 1)
+    except KeyboardInterrupt:
+        print()

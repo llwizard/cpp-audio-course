@@ -1,0 +1,6 @@
+BasedOnStyle: LLVM
+IndentWidth: 4
+ColumnLimit: 94
+BreakBeforeBraces: Allman
+PointerAlignment: Left
+SortIncludes: Never
