@@ -1,54 +1,67 @@
 [
   {
-    "num": "00.01",
-    "name": "Cursor",
-    "title": "Класс, состояние и границы",
-    "folder": "labs/00.01-Cursor",
+    "num": "A1",
+    "name": "Cycle",
+    "title": "Как 96 чисел превращаются в 500 Гц",
+    "folder": "labs/A1-Cycle",
     "deps": [],
-    "count": 6
+    "count": 6,
+    "source": "Cycle.cpp"
   },
   {
-    "num": "00.02",
-    "name": "Reader",
-    "title": "Указатели, ссылки и чужая память",
-    "folder": "labs/00.02-Reader",
+    "num": "A2",
+    "name": "Sine",
+    "title": "Как получить ровно 440 Гц",
+    "folder": "labs/A2-Sine",
+    "deps": [],
+    "count": 6,
+    "source": "Sine.cpp"
+  },
+  {
+    "num": "A3",
+    "name": "Level",
+    "title": "Громкость, перегрузка и щелчки",
+    "folder": "labs/A3-Level",
+    "deps": [],
+    "count": 6,
+    "source": "Level.cpp"
+  },
+  {
+    "num": "A4",
+    "name": "Stereo",
+    "title": "Два уха, два канала и исчезающий звук",
+    "folder": "labs/A4-Stereo",
+    "deps": [],
+    "count": 6,
+    "source": "Stereo.cpp"
+  },
+  {
+    "num": "A5",
+    "name": "Playback",
+    "title": "Почему при ускорении растёт высота",
+    "folder": "labs/A5-Playback",
+    "deps": [],
+    "count": 6,
+    "source": "Playback.cpp"
+  },
+  {
+    "num": "A6",
+    "name": "Hit",
+    "title": "Первый проект. Синтез бочки",
+    "folder": "labs/A6-Hit",
     "deps": [
-      "00.01"
+      "A2",
+      "A3",
+      "A4",
+      "A5"
     ],
-    "count": 6
-  },
-  {
-    "num": "00.03",
-    "name": "Snapshot",
-    "title": "Снимок данных и время жизни",
-    "folder": "labs/00.03-Snapshot",
-    "deps": [],
-    "count": 6
-  },
-  {
-    "num": "00.04",
-    "name": "AudioFormat",
-    "title": "Как массив чисел становится звуком",
-    "folder": "labs/00.04-AudioFormat",
-    "deps": [],
-    "count": 6
-  },
-  {
-    "num": "00.05",
-    "name": "Player",
-    "title": "Проигрыватель без звуковой карты",
-    "folder": "labs/00.05-Player",
-    "deps": [
-      "00.01",
-      "00.03",
-      "00.04"
-    ],
-    "count": 6
+    "count": 6,
+    "source": "Hit.cpp"
   },
   {
     "num": "01.01",
     "name": "Pcm16",
-    "title": "Между микрофоном и float",
+    "title": "Как записать звук в PCM16 без перегрузки",
     "folder": "labs/01.01-Pcm16",
     "deps": [],
     "count": 6
@@ -56,7 +69,7 @@
   {
     "num": "01.02",
     "name": "Meter",
-    "title": "Потоковый измеритель уровня",
+    "title": "Пик и RMS в потоке звука",
     "folder": "labs/01.02-Meter",
     "deps": [],
     "count": 5
@@ -72,7 +85,7 @@
   {
     "num": "02.01",
     "name": "StereoView",
-    "title": "Стерео без копирования",
+    "title": "Как поменять каналы местами на участке записи",
     "folder": "labs/02.01-StereoView",
     "deps": [],
     "count": 5
@@ -80,7 +93,7 @@
   {
     "num": "02.02",
     "name": "Buffer",
-    "title": "Владение и перемещение аудиопамяти",
+    "title": "Как удлинить запись и сохранить оба канала",
     "folder": "labs/02.02-Buffer",
     "deps": [
       "02.01"
@@ -90,7 +103,7 @@
   {
     "num": "03.01",
     "name": "Looper",
-    "title": "Лупер как конечный автомат",
+    "title": "Запись и наложение звука в лупере",
     "folder": "labs/03.01-Looper",
     "deps": [
       "02.02"
@@ -100,7 +113,7 @@
   {
     "num": "03.02",
     "name": "Mixer",
-    "title": "Шина с восемью входами",
+    "title": "Микшер на восемь дорожек",
     "folder": "labs/03.02-Mixer",
     "deps": [
       "02.01"
@@ -110,7 +123,7 @@
   {
     "num": "04.01",
     "name": "Wave",
-    "title": "Файловый кодек RIFF/WAVE",
+    "title": "Запись и чтение WAV",
     "folder": "labs/04.01-Wave",
     "deps": [
       "01.01"
@@ -120,7 +133,7 @@
   {
     "num": "04.02",
     "name": "Master",
-    "title": "Офлайн-мастеринг WAV",
+    "title": "Нормализация и плавное затухание в WAV",
     "folder": "labs/04.02-Master",
     "deps": [
       "01.02",
@@ -160,7 +173,7 @@
   {
     "num": "07.01",
     "name": "LowPass",
-    "title": "Однополюсный фильтр",
+    "title": "Как ослабить высокие частоты",
     "folder": "labs/07.01-LowPass",
     "deps": [],
     "count": 5
@@ -168,7 +181,7 @@
   {
     "num": "07.02",
     "name": "Delay",
-    "title": "Дробная линия задержки",
+    "title": "Эхо с регулируемой задержкой",
     "folder": "labs/07.02-Delay",
     "deps": [],
     "count": 5
@@ -186,7 +199,7 @@
   {
     "num": "08.01",
     "name": "Queue",
-    "title": "Команды между UI и аудиопотоком",
+    "title": "Как передать изменение громкости в аудиопоток",
     "folder": "labs/08.01-Queue",
     "deps": [],
     "count": 5
@@ -206,7 +219,7 @@
   {
     "num": "09.01",
     "name": "PingPong",
-    "title": "Стереоэффект для хоста",
+    "title": "Стереоэхо с чередованием каналов",
     "folder": "labs/09.01-PingPong",
     "deps": [
       "01.03",
@@ -218,7 +231,7 @@
   {
     "num": "09.02",
     "name": "Processor",
-    "title": "JUCE, параметры и пресеты",
+    "title": "JUCE · Настройки эха и пресеты",
     "folder": "plugin",
     "deps": [],
     "count": 4

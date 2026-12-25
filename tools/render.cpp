@@ -32,7 +32,7 @@ int main()
         append(rate / 4);
     }
     Bytes wav;
-    if (!Wave{}.write(song, wav) || wav.size() != 44 + 2 * song.samples.size())
+    if (!Wave::write(song, wav) || wav.size() != 44 + 2 * song.samples.size())
     {
         std::puts("Проверь кодек Wave (04.01).");
         return 1;

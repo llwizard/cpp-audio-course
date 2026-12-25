@@ -15,13 +15,11 @@ struct Clip
     unsigned rate = 0, channels = 0;
     std::vector<float> samples;
 };
-class Wave
+namespace Wave
 {
-  public:
-    // TODO Реализуй контракт. Можно добавить свои методы и типы.
-    bool write(const Clip& in, Bytes& out) const { return false; }
-    bool read(const Bytes& b, Clip& out) const { return false; }
+// TODO Реализуй функции по контракту.
 
-  private:
-    // Спроектируй состояние класса.
-};
+inline bool write(const Clip& in, Bytes& out) { return false; }
+
+inline bool read(const Bytes& b, Clip& out) { return false; }
+} // namespace Wave

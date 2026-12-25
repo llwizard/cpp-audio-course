@@ -11,16 +11,12 @@
 #include "../01.02-Meter/Meter.h"
 #include "../04.01-Wave/Wave.h"
 
-class Master
+namespace Master
 {
-  public:
-    // TODO Реализуй контракт. Можно добавить свои методы и типы.
-    bool run(const Bytes& src, Bytes& dst, double targetDb, size_t fadeIn,
-             size_t fadeOut) const
-    {
-        return false;
-    }
+// TODO Реализуй функции по контракту.
 
-  private:
-    // Спроектируй состояние класса.
-};
+inline bool run(const Bytes& src, Bytes& dst, double targetDb, size_t fadeIn, size_t fadeOut)
+{
+    return false;
+}
+} // namespace Master

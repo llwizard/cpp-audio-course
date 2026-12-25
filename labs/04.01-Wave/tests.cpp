@@ -12,9 +12,8 @@ int main()
     test("Внешний эталон mono",
          []() -> bool
          {
-             Wave w;
              Clip c;
-             REQUIRE(w.read(fixture(), c));
+             REQUIRE(Wave::read(fixture(), c));
              REQUIRE(c.channels == 1 && c.rate == 8000 && c.samples.size() == 2);
              SIGNAL(c.samples, -1, .5);
              return true;
@@ -23,18 +22,17 @@ int main()
          []() -> bool
          {
              Bytes b;
-             REQUIRE(Wave{}.write({8000, 1, {-1, .5}}, b));
+             REQUIRE(Wave::write({8000, 1, {-1, .5}}, b));
              REQUIRE(b == fixture());
              return true;
          });
     test("Стерео и насыщение",
          []() -> bool
          {
-             Wave w;
              Bytes b;
              Clip c;
-             REQUIRE(w.write({48000, 2, {2, -2, .25, 0}}, b));
-             REQUIRE(w.read(b, c));
+             REQUIRE(Wave::write({48000, 2, {2, -2, .25, 0}}, b));
+             REQUIRE(Wave::read(b, c));
              REQUIRE(c.rate == 48000 && c.channels == 2 && c.samples.size() == 4);
              SIGNAL(c.samples, 32767. / 32768, -1, .25, 0);
              return true;
@@ -46,7 +44,7 @@ int main()
              b.insert(b.begin() + 36, {'J', 'U', 'N', 'K', 1, 0, 0, 0, 42, 0});
              b[4] += 10;
              Clip c;
-             REQUIRE(Wave{}.read(b, c));
+             REQUIRE(Wave::read(b, c));
              REQUIRE(c.samples.size() == 2);
              NEAR(c.samples[1], .5);
              return true;
@@ -61,7 +59,7 @@ int main()
                  b.pop_back();
                  if (b.size() >= 8)
                      b[4] = b.size() - 8;
-                 REQUIRE(!Wave{}.read(b, c));
+                 REQUIRE(!Wave::read(b, c));
                  REQUIRE(c.rate == 44100 && c.samples.size() == 1);
              }
              return true;
@@ -74,7 +72,7 @@ int main()
              {
                  auto b = fixture();
                  b[i] ^= 255;
-                 REQUIRE(!Wave{}.read(b, c));
+                 REQUIRE(!Wave::read(b, c));
              }
              return true;
          });
@@ -83,20 +81,20 @@ int main()
          {
              Bytes b;
              Clip c;
-             REQUIRE(Wave{}.write({192000, 2, {}}, b));
-             REQUIRE(b.size() == 44 && Wave{}.read(b, c));
+             REQUIRE(Wave::write({192000, 2, {}}, b));
+             REQUIRE(b.size() == 44 && Wave::read(b, c));
              b.insert(b.end(), {'d', 'a', 't', 'a', 0, 0, 0, 0});
              b[4] += 8;
-             REQUIRE(!Wave{}.read(b, c));
+             REQUIRE(!Wave::read(b, c));
              return true;
          });
     test("Отказ без потери выхода",
          []() -> bool
          {
              Bytes b = {9};
-             REQUIRE(!Wave{}.write({48000, 2, {1}}, b));
-             REQUIRE(!Wave{}.write({7999, 1, {}}, b));
-             REQUIRE(!Wave{}.write({48000, 0, {}}, b));
+             REQUIRE(!Wave::write({48000, 2, {1}}, b));
+             REQUIRE(!Wave::write({7999, 1, {}}, b));
+             REQUIRE(!Wave::write({48000, 0, {}}, b));
              REQUIRE(b == Bytes{9});
              return true;
          });

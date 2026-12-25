@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import time
@@ -50,18 +51,28 @@ def current():
 
 def source(key):
     item = labs[key]
-    if key == "00.01":
-        return item["folder"] + "/Cursor.cpp и Cursor.h"
+    if "source" in item:
+        return item["folder"] + "/" + item["source"]
     return "plugin/Processor.cpp" if item["folder"] == "plugin" else f'{item["folder"]}/{item["name"]}.h'
 
 
-def show(key, hint=False):
+def show(key, mode):
+    hint = mode == "hint"
     item = labs[key]
     if item["folder"] == "plugin":
         name = key + ("-hint" if hint else "") + ".md"
     else:
         name = "hint.md" if hint else "lesson.md"
-    print((Path(item["folder"]) / name).read_text())
+    lesson = (Path(item["folder"]) / name).read_text()
+    if mode == "contract":
+        title = lesson.splitlines()[0]
+        contract = lesson.split("## Контракт\n", 1)[1].split("\n## Разбор", 1)[0]
+        lesson = f"{title}\n{contract.rstrip()}\n"
+    if mode in ("lesson", "next") and (Path("examples") / f"{key}.wav").exists():
+        lesson = lesson.replace(f"[Послушай](../../examples/{key}.wav)", f"./course example {key}")
+        lesson = lesson.split("\n[Реализация](", 1)[0].rstrip()
+        lesson += f"\n\nОпыт    tools/listen/{key}.cpp\nЗвук    ./course listen {key} --play"
+    print(lesson.rstrip())
     print(f"Файл    {source(key)}\nТесты   ./course watch {key}")
 
 
@@ -96,6 +107,40 @@ def compile_cpp(src, exe, implementations=()):
                 src, *implementations, "-o", str(exe)])
 
 
+def implementations(key):
+    return sorted(p for p in sources(key)
+                  if p.suffix == ".cpp" and p.name != "tests.cpp")
+
+
+def listen(key, play):
+    src = Path("tools/listen") / f"{key}.cpp"
+    if not src.exists():
+        print("Для этого задания нет отдельного опыта. Доступны:",
+              ", ".join(sorted(p.stem for p in src.parent.glob("*.cpp"))))
+        return False
+    output = build / "listen" / f"{key}.wav"
+    output.parent.mkdir(exist_ok=True)
+    exe = output.with_suffix(".bin")
+    temp = output.with_suffix(".tmp")
+    if not compile_cpp(src, exe, implementations(key)) or not run([exe, temp], 15):
+        print("Новый WAV не создан.")
+        return False
+    temp.replace(output)
+    print("Твой звук →", output)
+    return play_wav(output) if play else True
+
+
+def play_wav(output):
+    if not output.is_file():
+        print("Для этого задания нет готового примера.")
+        return False
+    for command in (["pw-play"], ["paplay"], ["ffplay", "-nodisp", "-autoexit", "-loglevel", "error"]):
+        if shutil.which(command[0]) and run([*command, output], 30):
+            return True
+    print("Открой WAV в проигрывателе:", output)
+    return False
+
+
 def check(key):
     item = labs[key]
     print(f'\n{key} · {item["title"]}   [{source(key)}]')
@@ -107,9 +152,7 @@ def check(key):
         ok = run(["tools/build", "host"], 1800) and run([".build/juce/host", key], 25)
     else:
         binary = build / key
-        implementations = sorted(p for p in sources(key)
-                                 if p.suffix == ".cpp" and p.name != "tests.cpp")
-        ok = compile_cpp(item["folder"] + "/tests.cpp", binary, implementations)
+        ok = compile_cpp(item["folder"] + "/tests.cpp", binary, implementations(key))
         if ok:
             ok = run([str(binary)], 15)
     result = progress / key
@@ -125,13 +168,16 @@ def check(key):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, usage="./course КОМАНДА [НОМЕР | --all]",
+    parser = argparse.ArgumentParser(description=__doc__, usage="./course КОМАНДА [НОМЕР | --all] [--play]",
         epilog="Без номера выбирается первый незачтённый практикум. Пример — ./course watch 02.01")
     parser.add_argument("cmd", nargs="?", default="status",
-                        choices=["theory", "status", "lesson", "next", "test", "watch", "hint", "render", "master", "plugin"])
+                        choices=["example", "listen", "theory", "status", "lesson", "contract", "next", "test", "watch", "hint", "render", "master", "plugin"])
     parser.add_argument("key", nargs="?", metavar="НОМЕР")
     parser.add_argument("--all", action="store_true", help="прогнать все практикумы (test)")
+    parser.add_argument("--play", action="store_true", help="воспроизвести WAV после listen")
     a = parser.parse_args()
+    if a.play and a.cmd != "listen":
+        parser.error("--play работает только с listen")
     if a.all:
         if a.cmd != "test" or a.key:
             parser.error("Используй ./course test --all")
@@ -155,12 +201,16 @@ def main():
         return compile_cpp("tools/render.cpp", build/"render") and run([".build/render"])
     if a.cmd == "plugin":
         return check("10.01") and run(["tools/build","TapeLab_VST3","TapeLab_Standalone"],1800)
-    key = a.key or current()
+    key = a.key.upper() if a.key else current()
     if not key:
         print("Все практикумы зачтены. Запусти ./course plugin для сборки.")
         return True
     if key not in labs:
-        parser.error("Номер вида 01.01. Список — ./course status")
+        parser.error("Номер вида A1 или 01.01. Список — ./course status")
+    if a.cmd == "example":
+        return play_wav(Path("examples") / f"{key}.wav")
+    if a.cmd == "listen":
+        return listen(key, a.play)
     if a.cmd == "test":
         return check(key)
     if a.cmd == "watch":
@@ -172,7 +222,7 @@ def main():
                 previous = stamp
                 check(key)
             time.sleep(.45)
-    show(key, a.cmd == "hint")
+    show(key, a.cmd)
     return True
 
 

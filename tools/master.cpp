@@ -14,7 +14,7 @@ int main(int argc, char** argv)
         return 1;
     }
     Bytes src(std::istreambuf_iterator<char>{input}, {}), result;
-    if (input.bad() || !Master{}.run(src, result, -3, 256, 256))
+    if (input.bad() || !Master::run(src, result, -3, 256, 256))
     {
         std::puts("Нужны решения 04.01 и 04.02 и корректный PCM16 WAV.");
         return 1;
