@@ -27,6 +27,51 @@
     "source": "Level.cpp"
   },
   {
+    "num": "P1",
+    "name": "Reverse",
+    "title": "Разворот выделенного фрагмента",
+    "folder": "practice/reverse",
+    "deps": [],
+    "count": 6,
+    "source": "Reverse.cpp"
+  },
+  {
+    "num": "P2",
+    "name": "Trim",
+    "title": "Обрезка тишины по краям",
+    "folder": "practice/trim",
+    "deps": [],
+    "count": 7,
+    "source": "Trim.cpp"
+  },
+  {
+    "num": "P3",
+    "name": "Stereo",
+    "title": "Упаковка и разделение стереоканалов",
+    "folder": "practice/stereo",
+    "deps": [],
+    "count": 6,
+    "source": "Stereo.cpp"
+  },
+  {
+    "num": "P4",
+    "name": "Crossfade",
+    "title": "Плавная склейка двух записей",
+    "folder": "practice/crossfade",
+    "deps": [],
+    "count": 7,
+    "source": "Crossfade.cpp"
+  },
+  {
+    "num": "P5",
+    "name": "Delay",
+    "title": "Эхо в кольцевом буфере",
+    "folder": "practice/delay",
+    "deps": [],
+    "count": 7,
+    "source": "Delay.cpp"
+  },
+  {
     "num": "A4",
     "name": "Stereo",
     "title": "Два уха, два канала и исчезающий звук",

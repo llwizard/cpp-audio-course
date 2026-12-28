@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A2 · От круга к звуку</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ed;color:#173634;font:17px/1.5 system-ui,sans-serif}
+main{width:min(920px,100%);margin:5vh auto;padding:0 4%}h1{font-size:clamp(23px,4vw,36px);line-height:1.15;margin:0 0 .4em}
+figure{margin:24px 0 16px;padding:12px;background:white;border-radius:20px}
+svg{display:block;width:100%;font:19px system-ui;fill:#375754}svg path,svg line,svg circle{vector-effect:non-scaling-stroke}
+button,select{font:inherit;border:1px solid #a7bdb5;background:white;border-radius:10px;padding:8px 12px;color:inherit;max-width:100%}
+button,select,input{cursor:pointer}button:last-child{background:#075e56;color:white}button:disabled{opacity:.45}
+nav{display:flex;flex-wrap:wrap;gap:8px}input{width:100%;accent-color:#097569}
+output{display:block;font:bold clamp(14px,2.4vw,20px)/1.55 monospace;padding:10px 0;text-align:center}
+#explain{color:#375754}strong{color:#00655a}
+</style>
+<main>
+<h1>Как круг превращается в волну</h1>
+<p>Точка движется по кругу против часовой стрелки. В массив попадает только её высота относительно центра. Нажми <strong>«Следующий отсчёт»</strong> несколько раз.</p>
+<select id="mode" aria-label="Число отсчётов за оборот">
+<option value="8">8 отсчётов за оборот</option>
+<option value="4">4 отсчёта за оборот</option>
+<option value="440">440 Гц при 48 кГц</option>
+</select>
+<figure>
+<svg viewBox="0 0 800 260" role="img" aria-label="Слева точка на окружности, справа её высота на графике">
+<g stroke="#cbd9d5" fill="none">
+<path d="M22 130H779 M130 22V238 M270 30H770 M270 230H770 M270 30V230 M770 30V230"/>
+<circle cx="130" cy="130" r="100" stroke="#79918e" stroke-width="2"/>
+</g>
+<text x="237" y="37">+1</text><text x="246" y="124">0</text><text x="236" y="237">−1</text>
+<path id="curve" stroke="#a8d9cb" stroke-width="3" fill="none"/>
+<g id="samples" fill="#087065"></g>
+<line id="arm" x1="130" y1="130" stroke="#087065" stroke-width="2"/>
+<line id="guide" stroke="#c34e21" stroke-dasharray="5 4" stroke-width="1.5"/>
+<g fill="#c34e21"><circle id="point" r="7"/><circle id="sample" r="7"/></g>
+</svg>
+<output id="readout"></output>
+<input id="step" type="range" min="0" max="8" value="0" aria-label="Индекс отсчёта">
+</figure>
+<nav><button id="restart">Сначала</button><button id="back">Назад</button><button id="next">Следующий отсчёт →</button></nav>
+<p id="explain"></p>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const pos=t=>[270+500*t,130-100*Math.sin(2*Math.PI*t)];
+const fmt=x=>String(+x.toFixed(5));
+function set(id,attrs){
+  for(const [name,value] of Object.entries(attrs)) el(id).setAttribute(name,value);
+}
+set('curve',{d:Array.from({length:501},(_,i)=>(i?'L':'M')+pos(i/500).join(' ')).join('')});
+function draw(){
+  const real=el('mode').value==='440';
+  const delta=real?440/48000:1/Number(el('mode').value);
+  const end=Math.ceil(1/delta);
+  el('step').max=end;
+  const i=Number(el('step').value),t=i*delta,angle=t*2*Math.PI;
+  const cx=130+100*Math.cos(angle),[x,y]=pos(t);
+  set('arm',{x2:cx,y2:y});
+  set('guide',{x1:cx,x2:x,y1:y,y2:y});
+  set('point',{cx,cy:y});set('sample',{cx:x,cy:y});
+  el('samples').innerHTML=Array.from({length:i},(_,j)=>{
+    const [a,b]=pos(j*delta);
+    return '<circle cx="'+a+'" cy="'+b+'" r="'+(real?2:4)+'"/>';
+  }).join('');
+  el('readout').textContent='phase = '+fmt(t%1)+'   →   dst['+i+'] = '+fmt(Math.sin(angle));
+  el('back').disabled=i===0;el('next').disabled=i===end;
+  el('explain').textContent=real?
+    'За один отсчёт точка проходит 440 / 48 000 ≈ 0.00917 оборота. Сравни отсчёты 109 и 110. Между ними точка пересекает начало нового круга.':
+    'Шаг равен '+fmt(delta)+' оборота. Через '+end+' шагов точка вернётся в начало. Амплитуда равна 1.';
+}
+function move(i){el('step').value=i;draw()}
+el('mode').onchange=el('restart').onclick=()=>move(0);
+el('step').oninput=draw;
+el('back').onclick=()=>move(+el('step').value-1);
+el('next').onclick=()=>move(+el('step').value+1);
+draw();
+</script>
+</html>

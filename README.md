@@ -24,7 +24,10 @@ cd ~/Projects/cpp-audio-course
 | Что сделаешь | Задания | Послушать |
 |---|---|---|
 | Сгенерируешь тон | [A1 Период](labs/A1-Cycle/lesson.md) · [A2 Синус](labs/A2-Sine/lesson.md) | [Биения](examples/A2.wav) |
-| Уберёшь щелчки и разложишь звук по каналам | [A3 Уровень](labs/A3-Level/lesson.md) · [A4 Панорама](labs/A4-Stereo/lesson.md) | [Края сигнала](examples/A3.wav) |
+| Уберёшь щелчки и наложишь звук | [A3 Уровень](labs/A3-Level/lesson.md) · [Overlay](practice/overlay/README.md) | [Края сигнала](examples/A3.wav) |
+| Развернёшь и обрежешь фрагмент | [P1 Reverse](practice/reverse/lesson.md) · [P2 Trim](practice/trim/lesson.md) | [Разворот](examples/P1.wav) · [Паузы](examples/P2.wav) |
+| Разделишь стереоканалы, склеишь записи и добавишь эхо | [P3 Stereo](practice/stereo/lesson.md) · [P4 Crossfade](practice/crossfade/lesson.md) · [P5 Delay](practice/delay/lesson.md) | [Каналы](examples/P3.wav) · [Переход](examples/P4.wav) · [Эхо](examples/P5.wav) |
+| Расположишь тон в стереополе | [A4 Панорама](labs/A4-Stereo/lesson.md) | [Слева направо](examples/A4.wav) |
 | Соберёшь бочку из синуса и щелчка | [A5 Скорость](labs/A5-Playback/lesson.md) · [A6 Синтез удара](labs/A6-Hit/lesson.md) | [Четыре удара](examples/A6.wav) |
 | Измеришь уровень и сгладишь скачки | [01.01 PCM16](labs/01.01-Pcm16/lesson.md) · [01.02 Пик и RMS](labs/01.02-Meter/lesson.md) · [01.03 Усиление](labs/01.03-Ramp/lesson.md) | [Переходы](examples/01.03.wav) |
 | Изменишь длину стереозаписи | [02.01 Срез](labs/02.01-StereoView/lesson.md) · [02.02 Буфер](labs/02.02-Buffer/lesson.md) | [Обмен каналов](examples/02.01.wav) |
@@ -37,18 +40,20 @@ cd ~/Projects/cpp-audio-course
 
 ## Практика
 
+После A3 пройди [пять задач на массивы](practice/README.md). [Конспект в дорогу](theory/A1-A3-telegram.md) · [Повторение A1–A3, Beats и Overlay](theory/review-A1-A3.md).
+
 `./course` показывает прогресс. Для одного задания доступны `lesson`, `contract`, `hint`, `test` и `watch`. Без номера откроется первое незачтённое задание.
 
 - `./course example A2` проигрывает готовый пример. `./course listen A2` записывает твою версию в `.build/listen/A2.wav`. Добавь `--play` для воспроизведения.
 - `./course render` после 04.01 и 06.02 создаёт `.build/chords.wav`. После 04.02 обработай файл через `./course master .build/chords.wav`. Результат в `.build/master.wav`.
 - `./course plugin` проверяет процессор и собирает VST3 и Standalone. [Проверка в DAW](plugin/10.01.md).
 
-В A1–A6 пиши код в `.cpp`, дальше — в заголовках заданий. В JUCE работай в `plugin/Processor.cpp`. Сохраняй сигнатуры, добавляй свои случаи в `tests.cpp`. Пустые заготовки ожидаемо проваливают часть тестов.
+В A1–A6 и P1–P5 пиши код в `.cpp`, дальше — в заголовках заданий. В JUCE работай в `plugin/Processor.cpp`. Сохраняй сигнатуры, добавляй свои случаи в `tests.cpp`. Пустые заготовки ожидаемо проваливают часть тестов.
 
 <details>
 <summary>Как устроена проверка</summary>
 
-`./course test --all` проверяет 26 заданий. Зачёты в `.progress` учитывают изменения кода, тестов и зависимостей. [Код опытов](tools/listen/) можно менять свободно. Все [примеры](examples/) записаны при 48 кГц. Терминал показывает пик до ограничения выходного сигнала.
+`./course test --all` проверяет 31 задание. Зачёты в `.progress` учитывают изменения кода, тестов и зависимостей. [Код опытов](tools/listen/) можно менять свободно. Все [примеры](examples/) записаны при 48 кГц. Терминал показывает пик до ограничения выходного сигнала.
 
 Учебный код собирается с C++20, ASan и UBSan, без исключений и RTTI. `RT` отслеживает вызовы C++ `new` и `new[]` в проверяемом потоке. Прямой `malloc`, блокировки и время работы требуют отдельной проверки. Для JUCE используется CMake и тестовый хост без звуковой карты.
 

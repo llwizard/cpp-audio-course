@@ -1,0 +1,20 @@
+#!/usr/bin/env python3
+import os
+from pathlib import Path
+import runpy
+import sys
+
+os.chdir(Path(__file__).resolve().parents[2])
+course = runpy.run_path("course")
+src = Path("practice/beats")
+files = [src / "Beats.cpp", Path("labs/A2-Sine/Sine.cpp")]
+wav = Path(".build/beats.wav")
+for target in ["tests", "listen"]:
+    binary = Path(".build") / ("beats-" + target)
+    if not course["compile_cpp"](src / (target + ".cpp"), binary, files):
+        sys.exit(1)
+    if not course["run"]([binary] + ([wav] if target == "listen" else []), 15):
+        sys.exit(1)
+print("Твой звук →", wav)
+if "--play" in sys.argv and not course["play_wav"](wav):
+    sys.exit(1)
