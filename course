@@ -77,14 +77,37 @@ def show(key, mode):
     print(f"Файл    {source(key)}\nТесты   ./course watch {key}")
 
 
+def sync_checklist():
+    passed = {key for key in labs if done(key)}
+    path = Path("PROGRESS.md")
+    try:
+        text = path.read_text()
+        before, start, rest = text.partition("<!-- course:begin -->")
+        _, end, after = rest.partition("<!-- course:end -->")
+        if not start or not end:
+            print("В PROGRESS.md нет маркеров чек-листа. Файл сохранён без изменений.", file=sys.stderr)
+            return passed
+        lines = [f"**Зачтено {len(passed)} из {len(labs)}**", ""]
+        for key, item in labs.items():
+            folder = item["folder"]
+            lesson = f"{key}.md" if folder == "plugin" else "lesson.md"
+            mark = "x" if key in passed else " "
+            lines.append(f'- [{mark}] [{key} · {item["title"]}]({folder}/{lesson})')
+        updated = "\n".join([before + start, "", *lines, "", end + after])
+        if updated != text:
+            path.write_text(updated)
+    except OSError as error:
+        print("Не удалось обновить чек-лист.", error, file=sys.stderr)
+    return passed
+
+
 def status():
-    passed = 0
-    active = current()
+    passed = sync_checklist()
+    active = next((key for key in labs if key not in passed), None)
     for key, item in labs.items():
-        mark = "✓" if done(key) else "→" if key == active else " "
-        passed += mark == "✓"
+        mark = "✓" if key in passed else "→" if key == active else " "
         print(f'{mark}  {key}   {item["title"]}')
-    print(f"\nЗачтено {passed} из {len(labs)}  ·  ./course next  ·  ./course --help")
+    print(f"\nЗачтено {len(passed)} из {len(labs)}  ·  ./course next  ·  ./course --help")
 
 
 def run(args, timeout=180):
@@ -161,9 +184,11 @@ def check(key):
         result.write_text(stamp)
         if key == "10.01":
             (progress / "09.02").write_text(fingerprint("09.02"))
+        sync_checklist()
         print("✓ Зачтено")
         return True
     result.unlink(missing_ok=True)
+    sync_checklist()
     print("Требуется доработка. Подсказка — ./course hint", key)
     return False
 
