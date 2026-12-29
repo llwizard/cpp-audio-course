@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/../.."
+./course test D4
+exec ./course listen D4 "$@"

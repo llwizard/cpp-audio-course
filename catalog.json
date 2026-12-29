@@ -45,6 +45,15 @@
     "source": "Trim.cpp"
   },
   {
+    "num": "D1",
+    "name": "Peaks",
+    "title": "Где в записи локальные пики?",
+    "folder": "practice/peaks",
+    "deps": [],
+    "count": 6,
+    "source": "Peaks.cpp"
+  },
+  {
     "num": "P3",
     "name": "Stereo",
     "title": "Упаковка и разделение стереоканалов",
@@ -63,6 +72,15 @@
     "source": "Crossfade.cpp"
   },
   {
+    "num": "D2",
+    "name": "History",
+    "title": "Последние сэмплы перед нажатием записи",
+    "folder": "practice/history",
+    "deps": [],
+    "count": 6,
+    "source": "History.cpp"
+  },
+  {
     "num": "P5",
     "name": "Delay",
     "title": "Эхо в кольцевом буфере",
@@ -79,6 +97,15 @@
     "deps": [],
     "count": 6,
     "source": "Stereo.cpp"
+  },
+  {
+    "num": "D3",
+    "name": "Interpolate",
+    "title": "Чтение между сэмплами",
+    "folder": "practice/interpolate",
+    "deps": [],
+    "count": 6,
+    "source": "Interpolate.cpp"
   },
   {
     "num": "A5",
@@ -102,6 +129,15 @@
     ],
     "count": 6,
     "source": "Hit.cpp"
+  },
+  {
+    "num": "D4",
+    "name": "Average",
+    "title": "Скользящее среднее за один проход",
+    "folder": "practice/average",
+    "deps": [],
+    "count": 6,
+    "source": "Average.cpp"
   },
   {
     "num": "01.01",
@@ -224,12 +260,30 @@
     "count": 5
   },
   {
+    "num": "D5",
+    "name": "Convolution",
+    "title": "Свёртка и отражения звука",
+    "folder": "practice/convolution",
+    "deps": [],
+    "count": 6,
+    "source": "Convolution.cpp"
+  },
+  {
     "num": "07.02",
     "name": "Delay",
     "title": "Эхо с регулируемой задержкой",
     "folder": "labs/07.02-Delay",
     "deps": [],
     "count": 5
+  },
+  {
+    "num": "D6",
+    "name": "Spectrum",
+    "title": "FFT. Найди и убери второй тон",
+    "folder": "practice/spectrum",
+    "deps": [],
+    "count": 6,
+    "source": "Spectrum.cpp"
   },
   {
     "num": "07.03",
@@ -240,6 +294,15 @@
       "02.01"
     ],
     "count": 5
+  },
+  {
+    "num": "D7",
+    "name": "Simd",
+    "title": "SIMD. Микширование по четыре сэмпла",
+    "folder": "practice/simd",
+    "deps": [],
+    "count": 5,
+    "source": "Simd.cpp"
   },
   {
     "num": "08.01",

@@ -64,10 +64,11 @@ def show(key, mode):
     else:
         name = "hint.md" if hint else "lesson.md"
     lesson = (Path(item["folder"]) / name).read_text()
-    if mode == "contract":
+    if mode in ("contract", "std"):
         title = lesson.splitlines()[0]
-        contract = lesson.split("## Контракт\n", 1)[1].split("\n## Разбор", 1)[0]
-        lesson = f"{title}\n{contract.rstrip()}\n"
+        heading = "Контракт" if mode == "contract" else "Перед кодом"
+        section = lesson.split(f"## {heading}\n", 1)[1].split("\n## ", 1)[0]
+        lesson = f"{title}\n{section.rstrip()}\n"
     if mode in ("lesson", "next") and (Path("examples") / f"{key}.wav").exists():
         lesson = lesson.replace(f"[Послушай](../../examples/{key}.wav)", f"./course example {key}")
         lesson = lesson.split("\n[Реализация](", 1)[0].rstrip()
@@ -171,7 +172,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, usage="./course КОМАНДА [НОМЕР | --all] [--play]",
         epilog="Без номера выбирается первый незачтённый практикум. Пример — ./course watch 02.01")
     parser.add_argument("cmd", nargs="?", default="status",
-                        choices=["example", "listen", "theory", "status", "lesson", "contract", "next", "test", "watch", "hint", "render", "master", "plugin"])
+                        choices=["example", "listen", "theory", "status", "lesson", "contract", "std", "next", "test", "watch", "hint", "render", "master", "plugin"])
     parser.add_argument("key", nargs="?", metavar="НОМЕР")
     parser.add_argument("--all", action="store_true", help="прогнать все практикумы (test)")
     parser.add_argument("--play", action="store_true", help="воспроизвести WAV после listen")

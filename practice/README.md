@@ -10,6 +10,8 @@
 | [P4 Crossfade](crossfade/lesson.md) | [Crossfade.cpp](crossfade/Crossfade.cpp) | Раздели результат на три участка | [WAV](../examples/P4.wav) |
 | [P5 Delay](delay/lesson.md) | [Delay.cpp](delay/Delay.cpp) | Проследи за одной ячейкой кольца | [WAV](../examples/P5.wav) |
 
+[Алгоритмы D1–D7](algorithms.md) дополняют практикум. После P2 идёт поиск пиков D1, между P4 и P5 — кольцевой буфер D2. Остальные задачи встретятся дальше по курсу.
+
 ## Как проходить
 
 Из корня курса запусти команды по очереди. В режиме watch тесты повторяются после сохранения. Для выхода нажми Ctrl+C.
